@@ -57,6 +57,29 @@ label.b{display:inline-flex}
 footer{text-align:center;color:var(--mu);font-size:13px;padding:24px}
 #t{position:fixed;inset-inline:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;max-width:360px;background:#111;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #t.on{opacity:1}
+.logo{border-radius:15px;background:linear-gradient(135deg,#ff3b41,#b30006);box-shadow:0 4px 10px #d9000744}
+.ib.r{background:linear-gradient(135deg,#ff3b41,#b30006);border:0}
+h1{font-weight:800}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:18px;border:2px solid transparent;background:var(--cd);color:var(--mu);font:600 13px "Noto Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.nav i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff}
+.nav .c1 i{background:linear-gradient(135deg,#4f8dff,#2151d1)}
+.nav .c2 i{background:linear-gradient(135deg,#ff5a5f,#c40006)}
+.nav .c3 i{background:linear-gradient(135deg,#22c58b,#047857)}
+.nav button.on{color:var(--tx);background:var(--bg);box-shadow:0 6px 18px #0001}
+.nav .c1.on{border-color:#2f6bea}.nav .c2.on{border-color:var(--rd)}.nav .c3.on{border-color:var(--gn)}
+.card{box-shadow:0 2px 10px #0000000a}
+.inf b{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.inf .chips span{display:inline-flex;gap:4px;align-items:center;margin:0;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:2px 9px;color:var(--mu);font-size:12px}
+.btns.act{display:grid;grid-template-columns:repeat(3,1fr)}
+.btns.act .b{flex-direction:column;padding:10px 4px;font-size:12px}
+.btns.two{display:grid;grid-template-columns:1fr 1fr}
+.b.u{background:var(--bt);border-color:var(--bt);color:var(--bl)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.stats .st{flex-direction:column;gap:8px;text-align:center;padding:12px 4px;margin:0}
+.stats .st b{font-size:18px}.stats .ico{width:44px;height:44px;margin:auto}
+.grid .btns{grid-template-columns:1fr}.grid .chips{justify-content:center}
 </style>
 </head>
 <body>
@@ -77,6 +100,10 @@ const fmt = b => b >= 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.round(b/10
 let apps = [], Q = "", sort = "new", view = "list", user = null, AT = "up";
 
 const IC = {
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
+ text:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
+ refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.500 5.800L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',
  send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -121,20 +148,21 @@ function card(a, m){
   const fn = esc(a.name.toLowerCase().replace(/\s+/g, "-")) + ".apk";
   const bt = (c,i,t,f) => `<button class="b ${c}" onclick="${f}">${ic(i,16)} ${t}</button>`;
   const bs = m === 1
-    ? bt("g","share","لینکی شێر",`cp('${a.id}')`) + bt("","link","لینکی APK",`cp('${a.id}',1)`) + bt("","eye","بینین",`go('#/f/${a.id}')`) + bt("","pencil","دەستکاری",`edit('${a.id}')`) + bt("d","trash","سڕینەوە",`del('${a.id}')`)
+    ? bt("g","share","لینکی شێر",`cp('${a.id}')`) + bt("u","link","لینکی APK",`cp('${a.id}',1)`) + bt("","eye","بینین",`go('#/f/${a.id}')`) + bt("","pencil","دەستکاری",`edit('${a.id}')`) + bt("u","refresh","گۆڕینی APK",`swap('${a.id}')`) + bt("d","trash","سڕینەوە",`del('${a.id}')`)
     : m === 2
     ? bt("g","share","لینکی شێر",`cp('${a.id}')`) + bt("","link","لینکی APK",`cp('${a.id}',1)`)
     : bt("g","download","دابەزاندن",`dl('${a.id}')`) + bt("","copy","لینک",`cp('${a.id}')`);
-  return `<div class="card"><div class="row"><img src="${esc(a.image_url)}" alt=""><div class="inf"><b>${esc(a.name)}</b><span class="mu fn">${fn}</span>${m === 2 ? "" : `<span class="mu">${fmt(a.size)}</span><span class="mu">${a.downloads} دابەزاندن</span><span class="mu">${a.created_at.slice(0,10)}</span>`}</div></div><div class="btns">${bs}</div></div>`;
+  return `<div class="card"><div class="row"><img src="${esc(a.image_url)}" alt=""><div class="inf"><b>${esc(a.name)}</b><span class="mu fn">${fn}</span>${m === 2 ? "" : `<div class="chips"><span>${ic("drive",13)} ${fmt(a.size)}</span><span>${ic("download",13)} ${a.downloads}</span><span>${ic("clock",13)} ${a.created_at.slice(0,10)}</span></div>`}</div></div><div class="btns ${m === 1 ? "act" : "two"}">${bs}</div></div>`;
 }
 function tabs(h){
   const A = h.startsWith("#/admin"), L = h.startsWith("#/links"), on = c => c ? "on" : "";
-  return `<div class="seg top"><button class="${on(!A && !L)}" onclick="go('')">${ic("cloud",18)} درایڤ (${apps.length})</button><button class="${on(A)}" onclick="go('#/admin')">${ic("upload-cloud",18)} بارکردن</button><button class="${on(L)}" onclick="go('#/links')">${ic("link",18)} لینکەکان</button></div>`;
+  const nb = (c,sel,h,i,t) => `<button class="${c} ${on(sel)}" onclick="go('${h}')"><i>${ic(i,24)}</i>${t}</button>`;
+  return `<div class="nav">${nb("c1",!A && !L,"","cloud","درایڤ (" + apps.length + ")")}${nb("c2",A,"#/admin","upload-cloud","بارکردن")}${nb("c3",L,"#/links","link","لینکەکان")}</div>`;
 }
 function drive(){
-  const sg = (k,t) => `<button class="${sort===k?"on":""}" onclick="sort='${k}';render()">${t}</button>`;
+  const sg = (k,i,t) => `<button class="${sort===k?"on":""}" onclick="sort='${k}';render()">${ic(i,16)} ${t}</button>`;
   return `<h1>درایڤی گشتی</h1><div class="mu">${apps.length} فایل ئامادەیە بۆ دابەزاندن</div>
-   <div class="seg">${sg("new","نوێترین")}${sg("top","زۆرترین دابەزاندن")}${sg("size","قەبارە")}${sg("name","ناو")}</div>
+   <div class="seg">${sg("new","clock","نوێترین")}${sg("top","star","باوترین")}${sg("size","drive","قەبارە")}${sg("name","text","ناو")}</div>
    <div class="seg vw"><button class="${view==="list"?"on":""}" onclick="view='list';render()">${ic("list",18)}</button><button class="${view==="grid"?"on":""}" onclick="view='grid';render()">${ic("grid",18)}</button></div>
    <div class="${view==="grid"?"grid":""}">${items().map(a => card(a,0)).join("") || '<p class="mu">هیچ ئەپێک نەدۆزرایەوە.</p>'}</div>`;
 }
@@ -164,7 +192,7 @@ function admin(){
   const sg = (k,i,t) => `<button class="${AT===k?"on":""}" onclick="AT='${k}';render()">${ic(i,18)} ${t}</button>`;
   return `<div class="hd"><span class="ico r">${ic("upload-cloud",26)}</span><div><h1>درایڤ و بارکردنی کورد مێگا</h1><div class="mu">${esc(user.email)}</div></div></div>
    <div class="btns" style="margin:12px 0"><button class="b" onclick="go('')">${ic("cloud",16)} بینینی درایڤ</button><button class="b d" onclick="logout()">${ic("logout",16)} دەرچوون</button></div>
-   ${st("r","box",apps.length,"کۆی فایلەکان")}${st("g","download",dls,"کۆی دابەزاندن")}${st("bl","drive",fmt(sz),"قەبارەی بەکارهێنراو")}
+   <div class="stats">${st("r","box",apps.length,"فایلەکان")}${st("g","download",dls,"دابەزاندن")}${st("bl","drive",fmt(sz),"قەبارە")}</div>
    <div class="seg">${sg("up","upload-cloud","بارکردنی فایل و لینک")}${sg("files","layers","فایل و لینکەکان (" + apps.length + ")")}</div>
    ${AT === "up" ? form() : "<h2>فایل و لینکەکان</h2>" + items().map(a => card(a,1)).join("")}`;
 }
@@ -211,6 +239,25 @@ async function edit(id){
   const d = prompt("وەسف:", a.description); if (d === null) return;
   const {error} = await sb.from(T).update({name: n.trim() || a.name, description: d}).eq("id", id);
   error ? fail(error) : load();
+}
+// APKـی نوێ بەسەر هەمان لینکی شێردا (/f/id)
+function swap(id){
+  const a = apps.find(x => x.id === id), el = document.createElement("input");
+  el.type = "file"; el.accept = ".apk";
+  el.onchange = async () => {
+    const f = el.files[0]; if (!f) return;
+    if (!f.name.toLowerCase().endsWith(".apk")) return toast("تەنها فایلی APK هەڵبژێرە");
+    if (f.size > 52428800) return toast("APK لە 50MB زیاترە");
+    if (!confirm("APKـی «" + a.name + "» بگۆڕدرێت بە " + f.name + "؟")) return;
+    toast("...بارکردن، چاوەڕێ بکە");
+    const fp = `apk/${id}-${Date.now()}.apk`;
+    let r = await sb.storage.from(BK).upload(fp, f, {contentType: "application/vnd.android.package-archive"}); if (r.error) return fail(r.error);
+    const url = sb.storage.from(BK).getPublicUrl(fp).data.publicUrl;
+    r = await sb.from(T).update({file_path: fp, file_url: url, size: f.size}).eq("id", id).select();
+    if (r.error || !r.data.length) return fail(r.error || "ڕێگە بە گۆڕین نەدرا");
+    await load(); toast("APK گۆڕدرا ✓ لینکەکە هەمان لینکە");
+  };
+  el.click();
 }
 async function del(id){
   const a = apps.find(x => x.id === id);
